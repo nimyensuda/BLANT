@@ -15,23 +15,28 @@ from typing import Literal, TextIO
 
 # required args
 SCRIPTS: dict[str, set[str]] = {
-    "scripts/blant-clusters-v1.sh": set(),
-    # "scripts/blant-clusters-v2-core.sh": {"-X"},
-    "scripts/blant-clusters-v3-jeremy-core.sh": {"-X"},
-    "scripts/blant-clusters-v4-bfs-rescue.sh": {"-R"},
-    "scripts/blant-clusters-v5-merge-overlap.sh": {"-G"},
-    "scripts/blant-clusters-v6-prune.sh": {"-X"},
+    # "scripts/blant-clusters.sh": {"-X", "-XD"},
+    # "scripts/blant_clusters_versions/blant-clusters-v1.sh": set(),
+    # "scripts/blant_clusters_versions/blant-clusters-v2-core.sh": {"-X"},
+    # "scripts/blant_clusters_versions/blant-clusters-v3-jeremy.sh": {"-X", "-B"},
+    # "scripts/blant_clusters_versions/blant-clusters-v4-bfs-rescue.sh": {"-R"},
+    # "scripts/blant_clusters_versions/blant-clusters-v5-merge-overlap.sh": {"-G"},
+    # "scripts/blant_clusters_versions/blant-clusters-v6-prune.sh": {"-X"},
+    # "scripts/blant_clusters_versions/blant-clusters-v7-bfs-plus.sh": {"-X", "-XD"},
+    # "scripts/blant_clusters_versions/blant-clusters-v8-faster-prune.sh": {"-X"},
+    # "scripts/blant_clusters_versions/blant-clusters-v81-estimate.sh": {"-X", "-NE"},
+    "scripts/blant_clusters_versions/blant-clusters-v61-bucket-prune.sh": {"-X"},
 }
 SCRIPTS_NAMES = list(SCRIPTS.keys())
 
 NETWORKS = [
-    # "networks/AThaliana.el",
-    # "networks/CElegans.el",
-    # "networks/DMelanogaster.el",
+    "networks/AThaliana.el",
+    "networks/CElegans.el",
+    "networks/DMelanogaster.el",
     "networks/HI-union.el",
-    # "networks/HSapiens.el",
-    # "networks/syeast.el",
-    # "networks/yeast.el",
+    "networks/HSapiens.el",
+    "networks/syeast.el",
+    "networks/yeast.el",
     # "networks/FlyWire-Max-Clique-Challenge.el",
 ]
 K_GRAPHLETS = [
@@ -41,7 +46,7 @@ K_GRAPHLETS = [
 EDGE_DENSITIES = [
     "0.6",
     "0.8",
-    # "1.0",
+    "1.0",
 ]
 
 # optional args
@@ -49,21 +54,28 @@ EDGE_DENSITIES = [
 OPTIONS: dict[str, tuple[str, ...] | tuple[Literal[""], None]] = {
     "-X": (
         # "0",
+        "1",
+        # "2",
         # "5",
-        "10",
+        # "10",
         # "20",
     ),
-    "-R": (
-        # "5",
-        "10",
-        # "20",
-        # "50",
-    ),
-    "-G": (
-        # "5",
-        "10",
-        # "20",
-    ),
+    # "-XD": ("",),
+    # "-NE": (
+    #     "",
+    #     None,
+    # ),
+    # "-R": (
+    #     # "5",
+    #     "10",
+    #     # "20",
+    #     # "50",
+    # ),
+    # "-G": (
+    #     # "5",
+    #     "10",
+    #     # "20",
+    # ),
 }
 
 RANDOM_SEED = 99
@@ -76,8 +88,12 @@ OUTPUT_TMP = OUTPUT / "tmp"
 OUTPUT_CACHE = OUTPUT / "cache"
 OUTPUT_RESULTS = OUTPUT / "results"
 OUTPUT_LOGS = OUTPUT / "logs"
-OUTPUT_SUMMARY = OUTPUT / "summary.tsv"  # one row per (script, instance, options), aggregated over seeds
-OUTPUT_RUNS = OUTPUT / "runs.tsv"  # one row per run (raw values; aggregate at plot time)
+OUTPUT_SUMMARY = (
+    OUTPUT / "summary.tsv"
+)  # one row per (script, instance, options), aggregated over seeds
+OUTPUT_RUNS = (
+    OUTPUT / "runs.tsv"
+)  # one row per run (raw values; aggregate at plot time)
 
 # per-run metrics, as returned by run_once() / get_metrics()
 METRICS = [
@@ -201,7 +217,7 @@ def get_metrics(out_file: Path) -> dict[str, float | str]:
         print(f"\t[!] {unparsed} non-cluster line(s) ignored in {out_file}")
 
     if not sizes:
-        return {m: "" for m in CLUSTER_METRICS} | {"num_clusters": 0}
+        return {m: "" for m in CLUSTER_METRICS} | {"num_clusters": 0}  # type: ignore
 
     return {
         "max_cluster": sizes[0],
@@ -215,7 +231,10 @@ def get_metrics(out_file: Path) -> dict[str, float | str]:
 
 def run_paths(network: str, seed: int, filename: str) -> tuple[Path, Path]:
     sub = Path(Path(network).stem) / f"r{seed}"
-    return OUTPUT_RESULTS / sub / f"{filename}.out", OUTPUT_LOGS / sub / f"{filename}.log"
+    return (
+        OUTPUT_RESULTS / sub / f"{filename}.out",
+        OUTPUT_LOGS / sub / f"{filename}.log",
+    )
 
 
 def run_once(
@@ -307,7 +326,9 @@ def open_tsv(path: Path, fields: list[str]) -> tuple["csv.DictWriter[str]", Text
         with path.open("r", encoding="utf-8") as f:
             header = f.readline().rstrip("\n").split("\t")
         if header != fields:
-            backup = path.with_name(f"{path.stem}.{strftime('%Y%m%d-%H%M%S')}{path.suffix}")
+            backup = path.with_name(
+                f"{path.stem}.{strftime('%Y%m%d-%H%M%S')}{path.suffix}"
+            )
             path.rename(backup)
             print(f"[!] {path} had an old header; moved to {backup}")
     f = path.open("a", encoding="utf-8", newline="")
@@ -390,8 +411,14 @@ def benchmark() -> None:
                             filename,
                         )
                         if res["status"] != 0:
-                            reason = "timed out" if res["status"] == TIMEOUT_STATUS else f"failed ({res['status']})"
-                            print(f"\t[!] seed {seed} {reason}; see {run_paths(network, seed, filename)[1]}")
+                            reason = (
+                                "timed out"
+                                if res["status"] == TIMEOUT_STATUS
+                                else f"failed ({res['status']})"
+                            )
+                            print(
+                                f"\t[!] seed {seed} {reason}; see {run_paths(network, seed, filename)[1]}"
+                            )
                         else:
                             print(
                                 f"\t{res['wall_s']:.2f}s wall time, {res['num_clusters']} clusters, "
@@ -436,7 +463,9 @@ def benchmark() -> None:
     finally:
         summary_f.close()
         runs_f.close()
-    print(f"Benchmark ended.\nSee summary: {OUTPUT_SUMMARY}\nPer-run data: {OUTPUT_RUNS}")
+    print(
+        f"Benchmark ended.\nSee summary: {OUTPUT_SUMMARY}\nPer-run data: {OUTPUT_RUNS}"
+    )
 
 
 if __name__ == "__main__":

@@ -28,7 +28,6 @@ OPTIONS (added BEFORE the blant.exe name)
        it as a p-value and set the smallest cluster to whatever size gives the number of edges a p-value less than this;
        default behaviour is to demand a cluster whose number of edges has p-value < 1/(n choose 2)^2 (heuristic).
     -M largest: stop building a community if it reaches this size (default: no limit)
-    -X N: CORE refinement: up to N region-exploration rounds per community (default 20; 0 = off)
     -sSAMPLE_METHOD: BLANT's sampling method (reasonable choices are MCMC, NBE, EBE, or RES)
     -o OVERLAP: (default 0.5); the maximum allowed fractional overlap between a new cluster and any one previously discovered
 	cluster (though it can overlap by more than this with MULTIPLE previous clusters). If it overlaps more than this with
@@ -98,10 +97,6 @@ REGION_MAX=200 # largest random region size for region exploration
 # ensure the subfinal sort is always the same... we sort by size since the edge density is (roughly) constant
 SUBFINAL_SORT="-k 2nr -k 5n"
 BLANT_FILES=''
-
-# CORE algorithm parameters
-CORE_ITERS=20  # number of region exploration rounds per community (0 disables)
-CORE_STALL=5   # number of consecutive non-improving rounds before stop refining 
 
 while echo "X$1" | grep '^X-' >/dev/null; do # first argument is an option
     case "$1" in
@@ -450,7 +445,7 @@ for edgeDensity in "${EDs[@]}"; do
 				    misses=0;
 				}
 				# keep going until count decreases significantly; remove duplicate clusters in next awk
-				} else {
+			    } else {
 				misses=0;
 				IntoS(u,1);
 				AppendNeighbors(u, origin);
@@ -492,12 +487,6 @@ for edgeDensity in "${EDs[@]}"; do
 		    if(length(S)>1) {
 			ed = edgeCount / choose(length(S),2);
 			WARN(ed >= '$edgeDensity',"hmmm, ed is "ed);
-		    }
-		    Slen=length(S);
-		    if(coreIters>0 && Slen>=2 && Slen<maxClus && coreValid()) {
-			oldOrder=PROCINFO["sorted_in"]; PROCINFO["sorted_in"]=""; # CORE loops are unsorted
-			CoreRefine();
-			PROCINFO["sorted_in"]=oldOrder;
 		    }
 		    Slen=length(S);
 		    if(Slen>=minClus && wgtEdgeCount/edgeCount>='$minEdgeMean') {
