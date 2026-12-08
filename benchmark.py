@@ -18,48 +18,56 @@ SCRIPTS: dict[str, set[str]] = {
     # "scripts/blant-clusters.sh": {"-X", "-XD"},
     # "scripts/blant_clusters_versions/blant-clusters-v1.sh": set(),
     # "scripts/blant_clusters_versions/blant-clusters-v2-core.sh": {"-X"},
-    # "scripts/blant_clusters_versions/blant-clusters-v3-jeremy.sh": {"-X", "-B"},
+    "scripts/blant_clusters_versions/blant-clusters-v3-jeremy.sh": {"-B"},
     # "scripts/blant_clusters_versions/blant-clusters-v4-bfs-rescue.sh": {"-R"},
     # "scripts/blant_clusters_versions/blant-clusters-v5-merge-overlap.sh": {"-G"},
     # "scripts/blant_clusters_versions/blant-clusters-v6-prune.sh": {"-X"},
     # "scripts/blant_clusters_versions/blant-clusters-v7-bfs-plus.sh": {"-X", "-XD"},
     # "scripts/blant_clusters_versions/blant-clusters-v8-faster-prune.sh": {"-X"},
     # "scripts/blant_clusters_versions/blant-clusters-v81-estimate.sh": {"-X", "-NE"},
-    "scripts/blant_clusters_versions/blant-clusters-v61-bucket-prune.sh": {"-X"},
+    # "scripts/blant_clusters_versions/blant-clusters-v82-skip-revert.sh": {"-X", "-NS", "-NR"},
+    # "scripts/blant_clusters_versions/blant-clusters-v61-bucket-prune.sh": {"-X"},
+    # "scripts/blant_clusters_ver1/blant-clusters-v1.sh": set(),
+    "scripts/blant_clusters_ver1/blant-clusters-v2-postprocess.sh": {"-X"},
+    # "scripts/blant_clusters_ver1/blant-clusters-v3-jeremy.sh": {"-X", "-B"},
+    # "scripts/blant_clusters_ver1/blant-clusters-v4-merge-overlap.sh": {"-G"},
 }
 SCRIPTS_NAMES = list(SCRIPTS.keys())
 
 NETWORKS = [
-    "networks/AThaliana.el",
-    "networks/CElegans.el",
-    "networks/DMelanogaster.el",
-    "networks/HI-union.el",
-    "networks/HSapiens.el",
-    "networks/syeast.el",
-    "networks/yeast.el",
-    # "networks/FlyWire-Max-Clique-Challenge.el",
+    # "networks/AThaliana.el",
+    # "networks/CElegans.el",
+    # "networks/DMelanogaster.el",
+    # "networks/HI-union.el",
+    # "networks/HSapiens.el",
+    # "networks/syeast.el",
+    # "networks/yeast.el",
+    "networks/FlyWire-Max-Clique-Challenge.el",
 ]
 K_GRAPHLETS = [
-    "4",
+    # "4",
     "6",
 ]
 EDGE_DENSITIES = [
     "0.6",
-    "0.8",
+    # "0.8",
     "1.0",
 ]
 
 # optional args
 # boolean flag: "" (True), None (False)
-OPTIONS: dict[str, tuple[str, ...] | tuple[Literal[""], None]] = {
+OPTIONS: dict[str, tuple[str, ...] | tuple[Literal[""] | None, ...]] = {
     "-X": (
-        # "0",
+        "0",
         "1",
         # "2",
         # "5",
         # "10",
         # "20",
     ),
+    # "-NS": ("",),
+    # "-NR": ("",),
+    "-B": ("",),
     # "-XD": ("",),
     # "-NE": (
     #     "",
@@ -78,8 +86,8 @@ OPTIONS: dict[str, tuple[str, ...] | tuple[Literal[""], None]] = {
     # ),
 }
 
-RANDOM_SEED = 99
-ITERATIONS = 3  # per cmd with random seed
+RANDOM_SEED = 1
+ITERATIONS = 1  # per cmd with random seed
 TIMEOUT_S: int | None = None  # per run
 TIMEOUT_STATUS = 124  # same code as GNU `timeout`, so timeouts are distinguishable from script errors
 
